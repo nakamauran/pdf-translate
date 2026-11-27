@@ -1,0 +1,16 @@
+# 仮想環境
+.venv/
+.venv-*/
+
+# ビルド成果物
+build/
+dist/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 翻訳の入出力（手元の PDF を誤ってコミットしないため）
+*.pdf
+*_ja.txt

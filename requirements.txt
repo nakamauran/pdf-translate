@@ -1,0 +1,18 @@
+# pdf-translate — CPU 版
+# Python 3.10〜3.13 推奨
+# GPU を使う場合は requirements-gpu-cuda.txt（NVIDIA）か
+# requirements-gpu-directml.txt（AMD・Intel）を使う。
+# CPU 版 torch は先に入れておく:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+torch>=2.4
+PyMuPDF>=1.24
+transformers>=4.40
+sentencepiece>=0.2
+sacremoses>=0.1
+# 1.3 以降は Python 3.13 向けの wheel が無いため 1.2.3 に固定する
+rapidocr-onnxruntime==1.2.3
+onnxruntime>=1.18
+Pillow>=10.0
+# 日本語フォントのサブセット化（無くても動くが、出力PDFが大きくなる）
+fonttools>=4.40

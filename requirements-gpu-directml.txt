@@ -1,0 +1,16 @@
+# pdf-translate — GPU（DirectML / AMD・Intel・NVIDIA 共通）版
+# DirectML は DirectX 12 経由で GPU のメーカーを問わず動く。
+# Python 3.13 推奨（torch-directml は 3.14 に未対応の場合がある）。
+
+torch>=2.4
+torch-directml
+PyMuPDF>=1.24
+transformers>=4.40
+sentencepiece>=0.2
+sacremoses>=0.1
+# 1.3 以降は Python 3.13 向けの wheel が無いため 1.2.3 に固定する
+rapidocr-onnxruntime==1.2.3
+onnxruntime>=1.18
+Pillow>=10.0
+# 日本語フォントのサブセット化（無くても動くが、出力PDFが大きくなる）
+fonttools>=4.40

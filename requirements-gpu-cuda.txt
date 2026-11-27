@@ -1,0 +1,21 @@
+# pdf-translate — GPU（CUDA / NVIDIA）版
+# Python 3.13 推奨。
+#
+# --index-url ではなく --extra-index-url を使う。--index-url だと PyPI が
+# 見えなくなり、transformers など PyTorch のインデックスに無いパッケージが
+# 入らない。torch は CUDA 版を明示的に固定している。
+# cu128 で使える torch は 2.11.0 まで。
+
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+torch==2.11.0+cu128
+PyMuPDF>=1.24
+transformers>=4.40
+sentencepiece>=0.2
+sacremoses>=0.1
+# 1.3 以降は Python 3.13 向けの wheel が無いため 1.2.3 に固定する
+rapidocr-onnxruntime==1.2.3
+onnxruntime>=1.18
+Pillow>=10.0
+# 日本語フォントのサブセット化（無くても動くが、出力PDFが大きくなる）
+fonttools>=4.40
