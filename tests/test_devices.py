@@ -1,6 +1,7 @@
 """デバイス選択のテスト（torch が無くても動く）。"""
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -44,6 +45,42 @@ def test_resolve_auto_prefers_cuda(monkeypatch):
     monkeypatch.setattr(d, "cuda_available", lambda: True)
     monkeypatch.setattr(d, "directml_available", lambda: True)
     assert d.detect_device() == "cuda"
+
+
+def test_cuda_is_unavailable_when_initialization_fails(monkeypatch):
+    def fail_init():
+        raise RuntimeError("driver initialization failed")
+
+    fake_torch = SimpleNamespace(
+        cuda=SimpleNamespace(is_available=lambda: True, init=fail_init)
+    )
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    assert d.cuda_available() is False
+
+
+def test_directml_is_unavailable_when_device_initialization_fails(monkeypatch):
+    def fail_device():
+        raise RuntimeError("DirectML initialization failed")
+
+    fake_directml = SimpleNamespace(is_available=lambda: True, device=fail_device)
+    monkeypatch.setitem(sys.modules, "torch_directml", fake_directml)
+    assert d.directml_available() is False
+
+
+def test_directml_device_error_is_not_silently_converted_to_cpu(monkeypatch):
+    def fail_device():
+        raise RuntimeError("DirectML initialization failed")
+
+    fake_torch = SimpleNamespace(device=lambda name: name)
+    fake_directml = SimpleNamespace(device=fail_device)
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setitem(sys.modules, "torch_directml", fake_directml)
+    try:
+        d.torch_device_for("directml")
+    except RuntimeError as exc:
+        assert "DirectML initialization failed" in str(exc)
+    else:
+        raise AssertionError("DirectML initialization errors must be surfaced")
 
 
 def test_describe_devices_reports_nvidia_smi_and_cuda_error():

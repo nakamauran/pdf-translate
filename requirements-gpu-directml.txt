@@ -1,9 +1,9 @@
 # pdf-translate — GPU（DirectML / AMD・Intel・NVIDIA 共通）版
 # DirectML は DirectX 12 経由で GPU のメーカーを問わず動く。
-# Python 3.13 推奨（torch-directml は 3.14 に未対応の場合がある）。
+# torch-directml の公開 Windows wheel は Python 3.12 用で、torch 2.4.1 に固定。
 
-torch>=2.4
-torch-directml
+torch==2.4.1
+torch-directml==0.2.5.dev240914
 PyMuPDF>=1.24
 transformers>=4.40
 sentencepiece>=0.2

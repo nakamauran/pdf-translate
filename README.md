@@ -32,7 +32,7 @@ LLM ではなく専用の翻訳モデルを使っているのは、VRAM 4GB 程�
 | GPU | スクリプト | 内容 |
 | --- | --- | --- |
 | NVIDIA | `setup-gpu-cuda.bat` | torch (cu128) + transformers + PyMuPDF + RapidOCR |
-| AMD・Intel（NVIDIA でも可） | `setup-gpu-directml.bat` | torch-directml + transformers + PyMuPDF + RapidOCR |
+| AMD・Intel（NVIDIA でも可） | `setup-gpu-directml.bat` | Python 3.12 + torch-directml + transformers + PyMuPDF + RapidOCR |
 | GPU なし | `setup.bat` | torch (CPU) + transformers + PyMuPDF + RapidOCR |
 
 ```powershell
@@ -43,6 +43,8 @@ python diagnose.py
 
 `.bat` は実行ポリシーを回避して同名の `.ps1` を呼ぶ。`.ps1` を直接実行して
 「このスクリプトを実行することはできません」と出る場合は `.bat` を使う。
+DirectML 版は Python 3.12 専用の仮想環境 `.venv-directml` を作るため、
+`setup-gpu-directml.bat` の後は `.\.venv-directml\Scripts\Activate.ps1` を使う。
 
 `diagnose.py` や GUI は、仮想環境を有効化してから（プロンプトの先頭に `(.venv)` が付いた状態で）実行すること。
 
@@ -87,6 +89,7 @@ python -m pdf_translate.translate input.pdf --save-txt -o output_ja.pdf
 - ダブルクリックなら `build_exe.bat`（CUDA 版）。
 - 出力は `dist\pdf-translate\pdf-translate.exe`。フォルダごと使うこと（exe 単体では動かない）。
 - ビルド用の仮想環境は `.venv-build` として別に作る。
+- DirectML のビルドは Python 3.12 用に `.venv-build-directml` を使う。
 - 翻訳モデルは同梱しない。初回起動時にダウンロードされる。
 - 署名なしの exe のため、SmartScreen に警告される場合がある。
 
@@ -113,6 +116,8 @@ python -m pdf_translate.translate input.pdf --save-txt -o output_ja.pdf
   セットアップのログを確認すること。rapidocr-onnxruntime 1.3 以降は Python 3.13 に対応していないため、1.2.3 に固定している。
 - **CUDA 版 torch が入っているのに `CUDA が使える: False`**: 多くはドライバの問題。
   diagnose.py の nvidia-smi と CUDA 初期化エラーの表示を確認する。CUDA 12.8 にはドライバ 572.60 以降が必要。
+- **DirectML 版のセットアップ**: `torch-directml` の Windows wheel は Python 3.12 用です。
+  DirectML 用スクリプトは他の環境と分離した `.venv-directml` を使います。
 - **`pip install torch` が "from versions: none" で失敗する**: cu121 は Python 3.14 向けの wheel が無い。cu128 を使う。
 
 ## テスト
