@@ -17,12 +17,18 @@ if ($Provider -ne "") {
 }
 Write-Host "プロバイダ: $Provider"
 
-$candidates = @(
-    @{ Cmd = "py"; Args = @("-3.13") },
-    @{ Cmd = "py"; Args = @("-3.12") },
-    @{ Cmd = "python"; Args = @() },
-    @{ Cmd = "py"; Args = @() }
-)
+if ($Provider -eq "directml") {
+    $venvDir = ".venv-build-directml"
+    $candidates = @(@{ Cmd = "py"; Args = @("-3.12") })
+} else {
+    $venvDir = ".venv-build"
+    $candidates = @(
+        @{ Cmd = "py"; Args = @("-3.13") },
+        @{ Cmd = "py"; Args = @("-3.12") },
+        @{ Cmd = "python"; Args = @() },
+        @{ Cmd = "py"; Args = @() }
+    )
+}
 $py = $null
 $pyArgs = @()
 foreach ($c in $candidates) {
@@ -30,7 +36,7 @@ foreach ($c in $candidates) {
         $ver = & $c.Cmd @($c.Args) --version 2>$null
         if ($ver -match "^Python 3\.(\d+)\.") {
             $minor = [int]$Matches[1]
-            if ($minor -ge 10 -and $minor -le 14) {
+            if ($Provider -eq "directml" -or ($minor -ge 10 -and $minor -le 14)) {
                 $py = $c.Cmd
                 $pyArgs = $c.Args
                 Write-Host "Python: $ver"
@@ -40,13 +46,18 @@ foreach ($c in $candidates) {
     } catch { }
 }
 if (-not $py) {
-    Write-Host "[エラー] Python 3.10〜3.14 が見つかりません。"
+    if ($Provider -eq "directml") {
+        Write-Host "[エラー] DirectML 版には Python 3.12 が必要です。"
+    } else {
+        Write-Host "[エラー] Python 3.10〜3.14 が見つかりません。"
+    }
     Read-Host "Enter キーで終了します"
     exit 1
 }
 
-if (-not (Test-Path ".venv-build")) { & $py @pyArgs -m venv .venv-build }
-& ".\.venv-build\Scripts\Activate.ps1"
+$venvPath = Join-Path $PSScriptRoot $venvDir
+if (-not (Test-Path $venvPath)) { & $py @pyArgs -m venv $venvPath }
+& (Join-Path $venvPath "Scripts\Activate.ps1")
 python -m pip install --upgrade pip
 
 $reqFile = switch ($Provider) {

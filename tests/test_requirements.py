@@ -36,5 +36,8 @@ def test_cpu_requirements_has_pymupdf_and_transformers():
 
 def test_directml_requirements():
     text = (ROOT / "requirements-gpu-directml.txt").read_text(encoding="utf-8")
-    assert "torch-directml" in text
+    assert "torch==2.4.1" in text
+    assert "torch-directml==0.2.5.dev240914" in text
     assert "transformers" in text
+    setup = (ROOT / "setup-gpu-directml.ps1").read_text(encoding="utf-8")
+    assert "py -3.12 -m venv .venv-directml" in setup

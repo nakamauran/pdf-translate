@@ -26,7 +26,10 @@ def cuda_available() -> bool:
     try:
         import torch
 
-        return bool(torch.cuda.is_available())
+        if not torch.cuda.is_available():
+            return False
+        torch.cuda.init()
+        return True
     except Exception:
         return False
 
@@ -35,7 +38,10 @@ def directml_available() -> bool:
     try:
         import torch_directml  # type: ignore
 
-        return bool(torch_directml.is_available())
+        if not torch_directml.is_available():
+            return False
+        torch_directml.device()
+        return True
     except Exception:
         return False
 
@@ -82,12 +88,9 @@ def torch_device_for(device: str):
     if device == DEVICE_CUDA:
         return torch.device("cuda")
     if device == DEVICE_DIRECTML:
-        try:
-            import torch_directml  # type: ignore
+        import torch_directml  # type: ignore
 
-            return torch_directml.device()
-        except Exception:
-            return torch.device("cpu")
+        return torch_directml.device()
     return torch.device("cpu")
 
 
